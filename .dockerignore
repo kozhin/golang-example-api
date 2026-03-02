@@ -1,0 +1,28 @@
+# Ignore MacOS X files
+.DS_Store
+
+# Ignore VS Code configuration
+.vscode/
+
+# Ignore .env and .aws files
+.env
+.env.*
+.aws_credentials
+
+# Ignore Temp files
+tmp/*
+!tmp/.keep
+
+# Ignore Vendor files
+vendor/*
+!vendor/modules.txt
+
+# Ignore git stuff
+.git/
+.gitignore
+
+# Ignore text files
+README.md
+TODO.md
+LICENSE
+VERSION

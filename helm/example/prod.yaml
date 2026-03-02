@@ -1,0 +1,58 @@
+#
+# Production environment
+#
+
+image:
+  tag: main
+
+serviceAccount:
+  name: example-prod-sa
+
+resources:
+  limits:
+    cpu: 2000m
+    memory: 128Mi
+  requests:
+    cpu: 2000m
+    memory: 128Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 8
+
+# Uncomment if Secrets Store is needed
+# podAnnotations:
+#   secrets-store.deckhouse.io/env-from-path: example-kv/data/prod
+
+environment:
+  - name: LOG_LEVEL
+    value: "error"
+  - name: API_ENV
+    value: "prod"
+  # Uncomment if Secrets Store is needed
+  # - name: API_SECRET
+  #   value: secrets-store:example-kv/data/prod#example_secret
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    cert-manager.io/cluster-issuer: selfsigned
+    kubernetes.io/ingress.class: nginx
+    # kubernetes.io/tls-acme: "true"
+  hosts:
+    - host: api.example.com
+      paths:
+        - path: /api/v1
+          pathType: Prefix
+  tls:
+    - secretName: example-api-prod-tls
+      hosts:
+        - api.example.com
+
+topology:
+  enabled: true
+
+strategy:
+  enabled: true

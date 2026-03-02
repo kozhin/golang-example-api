@@ -1,0 +1,62 @@
+#
+# Development environment
+#
+
+image:
+  tag: dev
+
+serviceAccount:
+  name: example-dev-sa
+
+resources:
+  limits:
+    cpu: 1000m
+    memory: 128Mi
+  requests:
+    cpu: 1000m
+    memory: 128Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 6
+
+# Uncomment if Secrets Store is needed
+# podAnnotations:
+#   secrets-store.deckhouse.io/env-from-path: example-kv/data/dev
+
+environment:
+  - name: GOMAXPROCS
+    value: "1"
+  - name: GOGC
+    value: "off"
+  - name: LOG_LEVEL
+    value: "debug"
+  - name: API_ENV
+    value: "dev"
+  # Uncomment if Secrets Store is needed
+  # - name: API_SECRET
+  #   value: secrets-store:example-kv/data/dev#example_secret
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    cert-manager.io/cluster-issuer: selfsigned
+    kubernetes.io/ingress.class: nginx
+    # kubernetes.io/tls-acme: "true"
+  hosts:
+    - host: dev.example.com
+      paths:
+        - path: /api/v1
+          pathType: Prefix
+  tls:
+    - secretName: example-api-dev-tls
+      hosts:
+        - dev.example.com
+
+topology:
+  enabled: true
+
+strategy:
+  enabled: true
